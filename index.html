@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List Pal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-100 min-h-screen p-4 transition-colors duration-300">
+    <!-- Sound effects -->
+    <audio id="complete-sound" src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdH2Onp2XjoCAgIaQo6WdlYuBfH2Dj5yhmJCFfXt9hI6XmJWDfHp7gIiRkpeRgH59foWKkpWTjoCAgIaQkZOSj4CAgIaPkZKUj4CAgIaPkZKUj4CAgIaPkZGUj4CAgIaPkZGUj4CAgIaQ"></audio>
+    <div class="max-w-4xl mx-auto bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+<div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100">My To-Do List Pal</h1>
+            <div class="flex items-center gap-4">
+                <!-- XP & Level Display -->
+                <div id="xp-display" class="flex items-center gap-2 px-3 py-1 bg-yellow-100 dark:bg-yellow-900 rounded-full">
+                    <span class="text-yellow-600 dark:text-yellow-400">⭐</span>
+                    <span id="xp-text" class="text-sm font-bold text-yellow-700 dark:text-yellow-300">0 XP (Lvl 1)</span>
+                </div>
+                <!-- Streak Display -->
+                <div id="streak-display" class="flex items-center gap-2 px-3 py-1 bg-orange-100 dark:bg-orange-900 rounded-full">
+                    <span class="text-orange-500">🔥</span>
+                    <span id="streak-text" class="text-sm font-bold text-orange-700 dark:text-orange-300">0 day streak</span>
+                </div>
+                <button id="toggle-dark" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
+                    Toggle Dark Mode
+                </button>
+            </div>
+        </div>
+<div class="flex gap-4 mb-6">
+            <input id="search" type="text" placeholder="Search tasks..." class="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <button id="add-task" class="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">Add Task</button>
+            <button id="show-priority" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors" title="Priority Matrix">🎯</button>
+            <button id="show-analytics" class="px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition-colors" title="Analytics">📊</button>
+            <button id="show-achievements" class="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors" title="Achievements">🏆</button>
+            <button id="toggle-pomodoro" class="px-4 py-2 bg-pink-500 text-white rounded-lg hover:bg-pink-600 transition-colors" title="Pomodoro Timer">🧠</button>
+        </div>
+<div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Progress</label>
+            <progress id="progress-bar" value="0" max="100" class="w-full h-2 bg-gray-200 dark:bg-gray-600"></progress>
+            <span id="progress-text" class="text-sm text-gray-600 dark:text-gray-400 mt-1 inline-block">0% Complete (0/0 tasks)</span>
+        </div>
+        
+<!-- Pomodoro Timer -->
+        <div id="pomodoro-container" class="mb-6 p-4 bg-gradient-to-r from-red-500 to-pink-500 rounded-lg text-white hidden">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">🧠</span>
+                    <div>
+<div id="pomodoro-time" class="text-3xl font-bold cursor-pointer hover:bg-white/20 rounded px-2 py-1 transition" title="Click to customize time" onclick="customizePomodoroTime()">00:25:00</div>
+                        <div id="pomodoro-status" class="text-sm opacity-90">Focus Time</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="pomodoro-decrease" class="w-8 h-8 bg-white text-pink-600 rounded-full font-bold hover:bg-gray-100 transition flex items-center justify-center">-</button>
+                    <button id="pomodoro-start" class="px-4 py-2 bg-white text-pink-600 rounded-lg font-bold hover:bg-gray-100 transition">Start</button>
+                    <button id="pomodoro-pause" class="px-4 py-2 bg-white text-pink-600 rounded-lg font-bold hover:bg-gray-100 transition hidden">Pause</button>
+                    <button id="pomodoro-reset" class="px-4 py-2 bg-white/20 text-white rounded-lg hover:bg-white/30 transition">Reset</button>
+                    <button id="pomodoro-increase" class="w-8 h-8 bg-white text-pink-600 rounded-full font-bold hover:bg-gray-100 transition flex items-center justify-center">+</button>
+                </div>
+            </div>
+        </div>
+        
+<!-- Motivational Quote -->
+        <div id="quote-container" class="mb-6 p-4 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg text-white hidden">
+            <p id="quote-text" class="text-lg font-serif italic">"The secret of getting ahead is getting started."</p>
+            <p id="quote-author" class="text-sm text-right mt-2 opacity-80">- Mark Twain</p>
+        </div>
+        
+        <!-- Active Tasks -->
+        <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">📝 Active Tasks</h2>
+        <div id="task-list" class="space-y-4 mb-6"></div>
+        
+        <!-- Completed Tasks Section -->
+        <div id="completed-section" class="hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-gray-600 dark:text-gray-300">✅ Completed Tasks</h2>
+                <button id="clear-completed" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors text-sm">🗑️ Clear All</button>
+            </div>
+            <div id="completed-list" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div id="task-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-md mx-4">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800 dark:text-gray-100">Add/Edit Task</h2>
+            <form id="task-form">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Task Title</label>
+                    <input type="text" id="task-title" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Category</label>
+    <select id="task-category" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <option value="work">Work</option>
+        <option value="personal">Personal</option>
+        <option value="others">Others</option>
+    </select>
+</div>
+<div class="mb-4 hidden" id="custom-category-container">
+    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Custom Category</label>
+    <input type="text" id="custom-category" placeholder="Enter custom category" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+</div>
+<div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Deadline (Optional)</label>
+                    <input type="datetime-local" id="task-deadline" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Priority</label>
+                    <select id="task-priority" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="low">🟢 Low - Can wait</option>
+                        <option value="medium">🟡 Medium - Normal</option>
+                        <option value="high">🔴 High - Urgent</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                        <input type="checkbox" id="task-recurring" class="w-4 h-4"> 🔄 Recurring Task
+                    </label>
+                    <div id="recurring-options" class="hidden mt-2 ml-6">
+                        <select id="recurring-frequency" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300">
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" id="cancel-task" class="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-400 dark:hover:bg-gray-500">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">Save</button>
+                </div>
+</form>
+        </div>
+    </div>
+    
+    <!-- Priority Matrix Modal -->
+    <div id="priority-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-2xl mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-100">Priority Matrix</h2>
+                <button id="close-priority" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 text-2xl">&times;</button>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="p-4 bg-red-100 dark:bg-red-900 rounded-lg">
+                    <h3 class="font-bold text-red-800 dark:text-red-200 mb-2">🔥 Do First (Urgent + Important)</h3>
+                    <div id="priority-urgent" class="space-y-2 min-h-[100px]"></div>
+                </div>
+                <div class="p-4 bg-blue-100 dark:bg-blue-900 rounded-lg">
+                    <h3 class="font-bold text-blue-800 dark:text-blue-200 mb-2">📅 Schedule (Important, Not Urgent)</h3>
+                    <div id="priority-schedule" class="space-y-2 min-h-[100px]"></div>
+                </div>
+                <div class="p-4 bg-yellow-100 dark:bg-yellow-900 rounded-lg">
+                    <h3 class="font-bold text-yellow-800 dark:text-yellow-200 mb-2">🤔 Delegate (Urgent, Not Important)</h3>
+                    <div id="priority-delegate" class="space-y-2 min-h-[100px]"></div>
+                </div>
+                <div class="p-4 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                    <h3 class="font-bold text-gray-800 dark:text-gray-200 mb-2">🗑️ Eliminate (Not Urgent, Not Important)</h3>
+                    <div id="priority-eliminate" class="space-y-2 min-h-[100px]"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Achievements Modal -->
+    <div id="achievements-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-md mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-100">🏆 Achievements</h2>
+                <button id="close-achievements" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 text-2xl">&times;</button>
+            </div>
+            <div id="achievements-list" class="space-y-3"></div>
+        </div>
+    </div>
+    
+    <!-- Analytics Modal -->
+    <div id="analytics-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-2xl mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-100">📊 Productivity Analytics</h2>
+                <button id="close-analytics" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 text-2xl">&times;</button>
+            </div>
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div class="p-4 bg-purple-100 dark:bg-purple-900 rounded-lg text-center">
+                    <div id="total-tasks" class="text-3xl font-bold text-purple-700 dark:text-purple-300">0</div>
+                    <div class="text-sm text-purple-600 dark:text-purple-400">Total Tasks</div>
+                </div>
+                <div class="p-4 bg-green-100 dark:bg-green-900 rounded-lg text-center">
+                    <div id="completed-tasks" class="text-3xl font-bold text-green-700 dark:text-green-300">0</div>
+                    <div class="text-sm text-green-600 dark:text-green-400">Completed</div>
+                </div>
+                <div class="p-4 bg-blue-100 dark:bg-blue-900 rounded-lg text-center">
+                    <div id="avg-per-day" class="text-3xl font-bold text-blue-700 dark:text-blue-300">0</div>
+                    <div class="text-sm text-blue-600 dark:text-blue-400">Avg/Day</div>
+                </div>
+                <div class="p-4 bg-orange-100 dark:bg-orange-900 rounded-lg text-center">
+                    <div id="best-streak" class="text-3xl font-bold text-orange-700 dark:text-orange-300">0</div>
+                    <div class="text-sm text-orange-600 dark:text-orange-400">Best Streak</div>
+                </div>
+            </div>
+            <div id="weekly-chart" class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <h3 class="font-bold mb-2 text-gray-700 dark:text-gray-300">This Week</h3>
+                <div id="weekly-bars" class="flex items-end justify-around h-32 gap-2"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer with Contact Support -->
+    <footer class="mt-8 text-center py-4 text-gray-500 dark:text-gray-400 text-sm">
+        <p>© 2024 To-Do List Pal. All rights reserved.</p>
+        <p class="mt-1">
+            Need help? 
+            <a href="mailto:akowonjojonathan@gmail.com?subject=To-Do List Pal Support" class="text-blue-500 hover:text-blue-600 underline">Contact Us for Support</a>
+        </p>
+    </footer>
+    
+    <script src="script.js"></script>
+    </body>
+</html>
